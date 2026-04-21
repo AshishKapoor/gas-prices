@@ -1,6 +1,7 @@
-// Ensure writable /tmp path is used regardless of build-cache state.
-// VERCEL=1 is build-time only; set it here so dist/config.js sees it at runtime.
-process.env.VERCEL = "1";
+// Force writable paths before any dist/ module is loaded.
+// /tmp is the only writable directory in Vercel's Lambda runtime.
+process.env.DB_PATH = process.env.DB_PATH || "/tmp/weekend-rides/data/app.db";
+process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || "/tmp/weekend-rides/uploads";
 
 let appPromise;
 
