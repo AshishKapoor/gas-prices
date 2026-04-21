@@ -12,7 +12,7 @@ final class APIClient {
         decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         // Change this to your Docker host IP when running on device
-        baseURL = URL(string: "http://localhost:3000/api/v1")!
+        baseURL = URL(string: "https://weekend-rides.vercel.app/api/v1")!
     }
 
     func request<T: Decodable>(_ endpoint: APIEndpoint) async throws -> T {

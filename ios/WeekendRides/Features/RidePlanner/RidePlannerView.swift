@@ -110,7 +110,7 @@ struct RidePlannerView: View {
 
                         // Cover photo thumbnail
                         if let coverPhoto = venue.photos?.first(where: { $0.isCover == 1 }) ?? venue.photos?.first {
-                            AsyncImage(url: URL(string: "http://localhost:3000\(coverPhoto.url)")) { phase in
+                            AsyncImage(url: URL(string: "https://weekend-rides.vercel.app\(coverPhoto.url)")) { phase in
                                 if case .success(let img) = phase {
                                     img.resizable().scaledToFill()
                                         .frame(width: 80, height: 80)
@@ -129,7 +129,7 @@ struct RidePlannerView: View {
 
                     // Photo gallery
                     if let photos = venue.photos, !photos.isEmpty {
-                        PhotoGalleryView(photos: photos, baseURL: "http://localhost:3000")
+                        PhotoGalleryView(photos: photos, baseURL: "https://weekend-rides.vercel.app")
                     }
 
                     // Action buttons

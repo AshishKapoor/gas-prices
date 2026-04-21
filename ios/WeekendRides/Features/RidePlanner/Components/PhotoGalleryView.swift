@@ -9,7 +9,7 @@ struct PhotoGalleryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(photos) { photo in
-                        AsyncImage(url: URL(string: "http://localhost:3000\(photo.url)")) { phase in
+                        AsyncImage(url: URL(string: "https://weekend-rides.vercel.app\(photo.url)")) { phase in
                             switch phase {
                             case .success(let image):
                                 image

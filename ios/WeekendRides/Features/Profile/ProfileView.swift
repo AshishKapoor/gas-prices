@@ -3,7 +3,7 @@ import SwiftUI
 struct ProfileView: View {
     @AppStorage("riderName") private var riderName: String = "Rahul"
     @AppStorage("bikeModel") private var bikeModel: String = "Royal Enfield Classic 350"
-    @AppStorage("serverURL") private var serverURL: String = "http://localhost:3000"
+    @AppStorage("serverURL") private var serverURL: String = "https://weekend-rides.vercel.app"
     @State private var isEditingName = false
     @State private var isEditingBike = false
 
