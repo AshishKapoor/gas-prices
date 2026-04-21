@@ -333,7 +333,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B030,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
