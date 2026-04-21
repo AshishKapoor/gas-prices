@@ -30,12 +30,14 @@ final class ExploreViewModel: ObservableObject {
         )
 
         do {
-            let response = try await withCheckedThrowingContinuation { continuation in
+            let response: MKLocalSearch.Response = try await withCheckedThrowingContinuation { continuation in
                 MKLocalSearch(request: searchRequest).start { response, error in
                     if let error = error {
                         continuation.resume(throwing: error)
                     } else if let response = response {
                         continuation.resume(returning: response)
+                    } else {
+                        continuation.resume(throwing: CancellationError())
                     }
                 }
             }
