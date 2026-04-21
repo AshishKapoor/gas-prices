@@ -5,7 +5,9 @@ import { getDb } from "./client";
 function resolveMigrationsDir(): string {
   const candidates = [
     path.join(__dirname, "migrations"),
-    path.join(process.cwd(), "src", "database", "migrations"),
+    path.resolve(__dirname, "..", "..", "src", "database", "migrations"),
+    path.resolve(process.cwd(), "backend", "src", "database", "migrations"),
+    path.resolve(process.cwd(), "src", "database", "migrations"),
   ];
 
   for (const candidate of candidates) {
