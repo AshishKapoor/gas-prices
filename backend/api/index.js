@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
       JSON.stringify({
         error: "Internal Server Error",
         detail: error instanceof Error ? error.message : String(error),
-      })
+      }),
     );
   }
 };
