@@ -1,7 +1,8 @@
 import "dotenv/config";
 import path from "path";
 
-const isVercel = process.env.VERCEL === "1";
+// VERCEL=1 is a build-time env var; VERCEL_ENV is available at Lambda runtime too
+const isVercel = process.env.VERCEL === "1" || !!process.env.VERCEL_ENV;
 const writableRoot = isVercel ? "/tmp/weekend-rides" : process.cwd();
 
 export const config = {
