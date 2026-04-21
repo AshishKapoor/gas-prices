@@ -1,3 +1,7 @@
+// Ensure writable /tmp path is used regardless of build-cache state.
+// VERCEL=1 is build-time only; set it here so dist/config.js sees it at runtime.
+process.env.VERCEL = "1";
+
 let appPromise;
 
 async function getApp() {
