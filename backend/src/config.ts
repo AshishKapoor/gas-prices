@@ -1,9 +1,16 @@
 import "dotenv/config";
+import os from "os";
 import path from "path";
 
-// VERCEL=1 is a build-time env var; VERCEL_ENV is available at Lambda runtime too
-const isVercel = process.env.VERCEL === "1" || !!process.env.VERCEL_ENV;
-const writableRoot = isVercel ? "/tmp/weekend-rides" : process.cwd();
+const isServerlessRuntime =
+  process.env.VERCEL === "1" ||
+  !!process.env.VERCEL_ENV ||
+  !!process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  !!process.env.LAMBDA_TASK_ROOT;
+
+const writableRoot = isServerlessRuntime
+  ? path.join(os.tmpdir(), "weekend-rides")
+  : process.cwd();
 
 export const config = {
   port: parseInt(process.env.PORT ?? "3000", 10),

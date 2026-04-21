@@ -1,24 +1,35 @@
-// Force writable paths before any dist/ module is loaded.
-// /tmp is the only writable directory in Vercel's Lambda runtime.
-process.env.DB_PATH = process.env.DB_PATH || "/tmp/weekend-rides/data/app.db";
-process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || "/tmp/weekend-rides/uploads";
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
-let appPromise;
+const runtimeRoot = path.join(os.tmpdir(), "weekend-rides");
+
+// Set explicit writable paths before any compiled module is loaded.
+process.env.DB_PATH =
+  process.env.DB_PATH || path.join(runtimeRoot, "data", "app.db");
+process.env.UPLOAD_DIR =
+  process.env.UPLOAD_DIR || path.join(runtimeRoot, "uploads");
+
+let bootstrapPromise;
 
 async function getApp() {
-  if (!appPromise) {
-    const { buildApp } = require("../dist/app");
-    const { runMigrations } = require("../dist/database/migrate");
+  if (!bootstrapPromise) {
+    bootstrapPromise = (async () => {
+      fs.mkdirSync(path.dirname(process.env.DB_PATH), { recursive: true });
+      fs.mkdirSync(process.env.UPLOAD_DIR, { recursive: true });
 
-    runMigrations();
+      const { buildApp } = require("../dist/app");
+      const { runMigrations } = require("../dist/database/migrate");
 
-    appPromise = buildApp({ logger: false }).then(async (app) => {
+      runMigrations();
+
+      const app = await buildApp({ logger: false });
       await app.ready();
       return app;
-    });
+    })();
   }
 
-  return appPromise;
+  return bootstrapPromise;
 }
 
 module.exports = async (req, res) => {
