@@ -4,11 +4,18 @@ const path = require("path");
 
 const runtimeRoot = path.join(os.tmpdir(), "weekend-rides");
 
+function resolveRuntimePath(envValue, ...fallbackParts) {
+  const fallbackPath = path.join(runtimeRoot, ...fallbackParts);
+
+  if (!envValue) return fallbackPath;
+  if (path.isAbsolute(envValue)) return envValue;
+
+  return path.join(runtimeRoot, envValue.replace(/^\.\/?/, ""));
+}
+
 // Set explicit writable paths before any compiled module is loaded.
-process.env.DB_PATH =
-  process.env.DB_PATH || path.join(runtimeRoot, "data", "app.db");
-process.env.UPLOAD_DIR =
-  process.env.UPLOAD_DIR || path.join(runtimeRoot, "uploads");
+process.env.DB_PATH = resolveRuntimePath(process.env.DB_PATH, "data", "app.db");
+process.env.UPLOAD_DIR = resolveRuntimePath(process.env.UPLOAD_DIR, "uploads");
 
 let bootstrapPromise;
 

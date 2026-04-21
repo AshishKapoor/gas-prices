@@ -12,9 +12,21 @@ const writableRoot = isServerlessRuntime
   ? path.join(os.tmpdir(), "weekend-rides")
   : process.cwd();
 
+function resolveRuntimePath(
+  envValue: string | undefined,
+  ...fallbackParts: string[]
+): string {
+  const fallbackPath = path.join(writableRoot, ...fallbackParts);
+
+  if (!envValue) return fallbackPath;
+  if (!isServerlessRuntime || path.isAbsolute(envValue)) return envValue;
+
+  return path.join(writableRoot, envValue.replace(/^\.\/?/, ""));
+}
+
 export const config = {
   port: parseInt(process.env.PORT ?? "3000", 10),
   host: process.env.HOST ?? "0.0.0.0",
-  dbPath: process.env.DB_PATH ?? path.join(writableRoot, "data", "app.db"),
-  uploadDir: process.env.UPLOAD_DIR ?? path.join(writableRoot, "uploads"),
+  dbPath: resolveRuntimePath(process.env.DB_PATH, "data", "app.db"),
+  uploadDir: resolveRuntimePath(process.env.UPLOAD_DIR, "uploads"),
 };
