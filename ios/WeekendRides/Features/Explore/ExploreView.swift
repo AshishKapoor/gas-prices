@@ -8,7 +8,7 @@ struct ExploreView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Map(coordinateRegion: $viewModel.region, annotationItems: viewModel.venues) { venue in
+                Map(coordinateRegion: $viewModel.region, showsUserLocation: true, annotationItems: viewModel.venues) { venue in
                     MapAnnotation(coordinate: CLLocationCoordinate2D(latitude: venue.latitude, longitude: venue.longitude)) {
                         VenueMapPin(venue: venue, isSelected: selectedVenue?.id == venue.id)
                             .onTapGesture { selectedVenue = venue }
