@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/uploads:/app/uploads
+    environment:
+      - DB_PATH=/app/data/app.db
+      - UPLOAD_DIR=/app/uploads
+      - PORT=3000
+      - HOST=0.0.0.0
+    restart: unless-stopped
