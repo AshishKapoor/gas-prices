@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "src/database/migrations/*.sql"
+      "includeFiles": "dist/database/migrations/*.sql"
     }
   },
   "routes": [
