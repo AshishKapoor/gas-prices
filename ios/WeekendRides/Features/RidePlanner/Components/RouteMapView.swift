@@ -11,8 +11,9 @@ struct RouteMapView: UIViewRepresentable {
         map.delegate = context.coordinator
         map.overrideUserInterfaceStyle = .dark
         map.isZoomEnabled = true
-        map.isScrollEnabled = false
-        map.showsCompass = false
+        map.isScrollEnabled = true
+        map.showsCompass = true
+        map.showsUserLocation = true
         map.pointOfInterestFilter = .excludingAll
         return map
     }
