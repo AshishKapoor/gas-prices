@@ -29,6 +29,11 @@ module.exports = async (req, res) => {
     console.error(error);
     res.statusCode = 500;
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ error: "Internal Server Error" }));
+    res.end(
+      JSON.stringify({
+        error: "Internal Server Error",
+        detail: error instanceof Error ? error.message : String(error),
+      })
+    );
   }
 };
