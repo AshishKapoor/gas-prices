@@ -1,0 +1,34 @@
+{
+  "name": "petrol-prices",
+  "version": "1.0.0",
+  "description": "Live petrol and diesel price tracker for Indian cities",
+  "main": "dist/server.js",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc && node scripts/copy-migrations.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@fastify/sensible": "^5.5.0",
+    "@fastify/view": "^7.4.1",
+    "better-sqlite3": "^12.9.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^5.0.2",
+    "fastify": "^4.26.0",
+    "fastify-plugin": "^4.5.1",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/ejs": "^3.1.5",
+    "@types/node": "^24.12.2",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.2"
+  }
+}

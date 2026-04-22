@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Live petrol and diesel prices across major Indian cities.">
+  <title><%= title %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-icon">⛽</span>
+          <h1>Petrol &amp; Diesel India</h1>
+        </div>
+        <div class="header-meta">
+          <span id="last-updated" class="last-updated">—</span>
+          <button id="refresh-btn" class="btn-refresh" title="Refresh prices">↻</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero: Delhi prices -->
+    <section class="hero">
+      <div class="hero-city-label">Delhi today</div>
+      <div class="hero-prices">
+        <div class="hero-price-card petrol">
+          <div class="fuel-label">Petrol</div>
+          <div class="fuel-price" id="hero-petrol">—</div>
+          <div class="fuel-unit">₹ / litre</div>
+          <div class="fuel-diff" id="hero-petrol-diff"></div>
+        </div>
+        <div class="hero-price-card diesel">
+          <div class="fuel-label">Diesel</div>
+          <div class="fuel-price" id="hero-diesel">—</div>
+          <div class="fuel-unit">₹ / litre</div>
+          <div class="fuel-diff" id="hero-diesel-diff"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- City Grid -->
+    <section class="section">
+      <h2 class="section-title">All Cities</h2>
+      <div class="city-grid" id="city-grid">
+        <div class="loading-msg">Loading prices…</div>
+      </div>
+    </section>
+
+    <!-- Trend Chart -->
+    <section class="section">
+      <h2 class="section-title">30-Day National Average</h2>
+      <div class="chart-wrap">
+        <canvas id="trend-chart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Prices sourced from Goodreturns &middot; Updated daily at 08:00 IST
+    </div>
+  </footer>
+
+  <script src="/public/js/main.js"></script>
+</body>
+</html>
