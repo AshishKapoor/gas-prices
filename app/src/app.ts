@@ -5,6 +5,7 @@ import Fastify, {
 import corsPlugin from "./plugins/cors";
 import sensiblePlugin from "./plugins/sensible";
 import viewPlugin from "./plugins/view";
+import staticPlugin from "./plugins/static";
 import webRoutes from "./routes/web";
 import routes from "./routes/index";
 
@@ -16,6 +17,7 @@ export async function buildApp(
   await app.register(corsPlugin);
   await app.register(sensiblePlugin);
   await app.register(viewPlugin);
+  await app.register(staticPlugin);
   await app.register(webRoutes);
   await app.register(routes, { prefix: "/api/v1" });
 

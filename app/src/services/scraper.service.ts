@@ -21,7 +21,7 @@ const FUEL_LABELS: { type: 'petrol' | 'diesel'; label: string }[] = [
 ];
 
 const BASE_URL = 'https://www.mypetrolprice.com';
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/12localhost Safari/537.36';
 
 function todayIST(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });

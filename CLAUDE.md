@@ -66,5 +66,5 @@ See `/app/.env.example`:
 ```
 PORT=3000
 DB_PATH=./data/app.db
-HOST=0.0.0.0
+HOST=localhost
 ```
