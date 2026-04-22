@@ -9,6 +9,20 @@ import { upsertPrices } from '../services/fuel.service';
 
 export default async function pricesRoutes(app: FastifyInstance) {
   app.get('/latest', async () => {
+    const latest = getLatestPrices();
+    if (latest.length > 0) {
+      return latest;
+    }
+
+    try {
+      const prices = await scrapeAllCities();
+      if (prices.length > 0) {
+        upsertPrices(prices);
+      }
+    } catch (err) {
+      app.log.error({ err }, '[prices/latest] fallback scrape failed');
+    }
+
     return getLatestPrices();
   });
 
