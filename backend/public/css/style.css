@@ -187,3 +187,74 @@ body {
     background-color: var(--card-bg) !important;
     color: var(--accent) !important;
 }
+
+/* Coffee shop marker */
+.coffee-marker-dot {
+    width: 16px;
+    height: 16px;
+    background: #f59e0b;
+    border-radius: 50%;
+    border: 3px solid #0f172a;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+}
+
+/* Locate control — white background so it reads clearly against dark tiles */
+.leaflet-control-locate a {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(0,0,0,0.2) !important;
+    backdrop-filter: none !important;
+}
+.leaflet-control-locate a:hover {
+    background-color: #f0fdf4 !important;
+    color: #059669 !important;
+}
+.leaflet-control-locate.active a,
+.leaflet-control-locate.active a:hover {
+    color: #10b981 !important;
+}
+
+/* Coffee shop sidebar section */
+.section-heading {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    padding: 16px 20px 8px;
+}
+
+.coffee-card {
+    background: rgba(245, 158, 11, 0.07);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.coffee-card:hover {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    transform: translateY(-2px);
+}
+.coffee-card h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.coffee-card p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+.tag-coffee {
+    display: inline-block;
+    padding: 3px 8px;
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 8px;
+}

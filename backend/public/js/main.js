@@ -1,22 +1,130 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Initialize map
     const map = L.map('map', {
-        zoomControl: false // We will customize zoom control position if necessary
-    }).setView([12.9716, 77.5946], 11); // Focused on Bangalore, India for example
+        zoomControl: false
+    }).setView([12.9716, 77.5946], 11);
 
-    // Add zoom control to bottom right to keep top left clear for sidebar
-    L.control.zoom({
-        position: 'bottomright'
-    }).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Use OpenStreetMap tile layer (cartodb dark matter for dark mode synergy)
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 20
     }).addTo(map);
 
-    // Mock Ride Data
+    // Leaflet native locate control (floating button, bottom-right)
+    const locateControl = L.control.locate({
+        position: 'bottomright',
+        flyTo: true,
+        flyToBoundsOptions: { maxZoom: 14 },
+        showPopup: false,
+        strings: { title: 'Show my location' },
+        locateOptions: { enableHighAccuracy: true }
+    }).addTo(map);
+
+    // Fetch and render nearby coffee shops via Overpass API
+    const coffeeLayer = L.layerGroup().addTo(map);
+
+    const coffeeIcon = L.divIcon({
+        className: 'custom-map-marker',
+        html: `<div class="coffee-marker-dot"></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+    });
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function filterRideCardsByLocation(userLat, userLng) {
+        const NEARBY_KM = 150;
+        let anyVisible = false;
+        document.querySelectorAll('.route-card').forEach((card, i) => {
+            const ride = rides[i];
+            const dist = haversineKm(userLat, userLng, ride.lat, ride.lng);
+            const visible = dist <= NEARBY_KM;
+            card.style.display = visible ? '' : 'none';
+            if (visible) anyVisible = true;
+        });
+        const panel = document.getElementById('routes-list');
+        let emptyMsg = panel.querySelector('.no-rides-msg');
+        if (!anyVisible) {
+            if (!emptyMsg) {
+                emptyMsg = document.createElement('p');
+                emptyMsg.className = 'no-rides-msg';
+                emptyMsg.style.cssText = 'color:var(--text-secondary);font-size:0.85rem;padding:8px 0;';
+                emptyMsg.textContent = 'No rides found near your location.';
+                panel.appendChild(emptyMsg);
+            }
+        } else if (emptyMsg) {
+            emptyMsg.remove();
+        }
+    }
+
+    async function loadNearbyCoffeeShops(lat, lng) {
+        coffeeLayer.clearLayers();
+
+        const coffeeSection = document.getElementById('coffee-section');
+        const coffeeList = document.getElementById('coffee-list');
+        coffeeList.innerHTML = '<p style="color:var(--text-secondary);font-size:0.85rem;">Loading…</p>';
+        coffeeSection.style.display = 'block';
+
+        const radius = 1500;
+
+        try {
+            const res = await fetch(
+                `/api/v1/nearby/cafes?lat=${lat}&lng=${lng}&radius=${radius}`
+            );
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            coffeeList.innerHTML = '';
+
+            if (!data.elements.length) {
+                coffeeList.innerHTML = '<p style="color:var(--text-secondary);font-size:0.85rem;">No coffee shops found nearby.</p>';
+                return;
+            }
+
+            data.elements.forEach(el => {
+                const name = el.tags.name || 'Coffee Shop';
+                const hours = el.tags.opening_hours || '';
+
+                const marker = L.marker([el.lat, el.lon], { icon: coffeeIcon });
+                marker.bindPopup(
+                    `<div style="font-family:'Outfit';color:#0f172a;padding:5px;">` +
+                    `<h3 style="margin:0 0 4px;font-size:1rem;">${name}</h3>` +
+                    (hours ? `<p style="margin:0;font-size:0.85rem;">🕐 ${hours}</p>` : '') +
+                    `</div>`
+                );
+                coffeeLayer.addLayer(marker);
+
+                const card = document.createElement('div');
+                card.className = 'coffee-card';
+                card.innerHTML =
+                    `<h4>${name}</h4>` +
+                    (hours ? `<p>🕐 ${hours}</p>` : '') +
+                    `<span class="tag-coffee">Café</span>`;
+                card.addEventListener('click', () => {
+                    map.flyTo([el.lat, el.lon], 16, { duration: 1.2 });
+                    marker.openPopup();
+                });
+                coffeeList.appendChild(card);
+            });
+        } catch (err) {
+            coffeeList.innerHTML = '<p style="color:#f87171;font-size:0.85rem;">Failed to load coffee shops.</p>';
+            console.warn('Overpass query failed:', err);
+        }
+    }
+
+    map.on('locationfound', e => {
+        filterRideCardsByLocation(e.latlng.lat, e.latlng.lng);
+        loadNearbyCoffeeShops(e.latlng.lat, e.latlng.lng);
+    });
+
+    // Mock ride data
     const rides = [
         {
             id: 1,
@@ -51,27 +159,23 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     const markers = [];
-
-    // Render Sidebar Cards and Markers
     const routesListPanel = document.getElementById('routes-list');
-    
-    // Custom Marker Icon
+
     const defaultIcon = L.divIcon({
         className: 'custom-map-marker',
-        html: `<div style="background-color: #38bdf8; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #0f172a; box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);"></div>`,
+        html: `<div style="background-color:#38bdf8;width:16px;height:16px;border-radius:50%;border:3px solid #0f172a;box-shadow:0 0 10px rgba(56,189,248,0.8);"></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11]
     });
 
     const activeIcon = L.divIcon({
         className: 'custom-map-marker active',
-        html: `<div style="background-color: #f43f5e; width: 20px; height: 20px; border-radius: 50%; border: 3px solid #0f172a; box-shadow: 0 0 15px rgba(244, 63, 94, 0.8);"></div>`,
+        html: `<div style="background-color:#f43f5e;width:20px;height:20px;border-radius:50%;border:3px solid #0f172a;box-shadow:0 0 15px rgba(244,63,94,0.8);"></div>`,
         iconSize: [26, 26],
         iconAnchor: [13, 13]
     });
 
     rides.forEach((ride, index) => {
-        // Render Card
         const card = document.createElement('div');
         card.className = 'route-card';
         card.innerHTML = `
@@ -80,78 +184,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 ${ride.distance} • ${ride.duration}
             </p>
-            <p style="font-size: 0.85rem; margin-top: 8px;">${ride.desc}</p>
+            <p style="font-size:0.85rem;margin-top:8px;">${ride.desc}</p>
             <span class="tag">${ride.type}</span>
         `;
-        
-        // Render Marker
+
         const marker = L.marker([ride.lat, ride.lng], { icon: defaultIcon }).addTo(map);
-        
         marker.bindPopup(`
-            <div style="font-family: 'Outfit'; color: #0f172a; padding: 5px;">
-                <h3 style="margin:0 0 5px 0; font-size:1.1rem; color:#0f172a;">${ride.title}</h3>
+            <div style="font-family:'Outfit';color:#0f172a;padding:5px;">
+                <h3 style="margin:0 0 5px;font-size:1.1rem;color:#0f172a;">${ride.title}</h3>
                 <p style="margin:0;">Distance: ${ride.distance}</p>
             </div>
         `);
-        
         markers.push(marker);
 
-        // Interaction Flow
         card.addEventListener('click', () => {
-            // Reset all markers
             markers.forEach(m => m.setIcon(defaultIcon));
-            
-            // Set active marker and center map
             marker.setIcon(activeIcon);
-            map.flyTo([ride.lat, ride.lng], 12, {
-                duration: 1.5,
-                easeLinearity: 0.25
-            });
+            map.flyTo([ride.lat, ride.lng], 12, { duration: 1.5, easeLinearity: 0.25 });
             marker.openPopup();
-
-            // Highlight card
-            document.querySelectorAll('.route-card').forEach(c => c.style.borderColor = 'rgba(255, 255, 255, 0.1)');
+            document.querySelectorAll('.route-card').forEach(c => c.style.borderColor = 'rgba(255,255,255,0.1)');
             card.style.borderColor = '#38bdf8';
         });
 
-        // Add small animation delay
         card.style.animation = `slideIn 0.5s ease-out ${index * 0.1 + 0.3}s both`;
-
         routesListPanel.appendChild(card);
     });
 
-    // Add user geolocation
-    if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
-            const userLat = position.coords.latitude;
-            const userLng = position.coords.longitude;
-            
-            const userIcon = L.divIcon({
-                className: 'custom-map-marker user-location',
-                html: `<div style="background-color: #10b981; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0f172a; box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);"></div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12]
-            });
-
-            const userMarker = L.marker([userLat, userLng], { icon: userIcon }).addTo(map);
-            userMarker.bindPopup('<div style="font-family: \\\'Outfit\\\'; color: #0f172a; padding: 5px;"><h3 style="margin:0; font-size:1.1rem;">Your Location</h3></div>');
-            
-            markers.push(userMarker);
-            const updatedGroup = new L.featureGroup(markers);
-            map.fitBounds(updatedGroup.getBounds().pad(0.2));
-        }, (error) => {
-            console.warn("Geolocation denied or unavailable.", error);
-            // Fallback to normal fit bounds
-            const group = new L.featureGroup(markers);
-            setTimeout(() => {
-                map.fitBounds(group.getBounds().pad(0.2));
-            }, 500);
-        });
-    } else {
-        // Fallback for no geolocation support
-        const group = new L.featureGroup(markers);
-        setTimeout(() => {
-            map.fitBounds(group.getBounds().pad(0.2));
-        }, 500);
-    }
+    const group = new L.featureGroup(markers);
+    setTimeout(() => map.fitBounds(group.getBounds().pad(0.2)), 500);
 });
