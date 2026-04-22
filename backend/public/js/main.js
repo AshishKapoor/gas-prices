@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
         locateOptions: { enableHighAccuracy: true }
     }).addTo(map);
 
+    locateControl.start();
+
     // Fetch and render nearby coffee shops via Overpass API
     const coffeeLayer = L.layerGroup().addTo(map);
 
