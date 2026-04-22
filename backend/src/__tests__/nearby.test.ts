@@ -42,8 +42,8 @@ describe('GET /api/v1/nearby/cafes', () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it('returns 500 when Overpass is unavailable', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValueOnce(
+  it('returns 500 when all Overpass endpoints fail', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(
       new Response(null, { status: 503 })
     );
 
@@ -52,7 +52,48 @@ describe('GET /api/v1/nearby/cafes', () => {
       url: `/api/v1/nearby/cafes?lat=${DELHI_LAT}&lng=${DELHI_LNG}`,
     });
     expect(res.statusCode).toBe(500);
-    expect(res.json().message).toMatch(/503/);
+  });
+
+  it('falls back to second endpoint when first returns non-2xx', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ elements: [mockElement] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/nearby/cafes?lat=${DELHI_LAT}&lng=${DELHI_LNG}`,
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://overpass-api.de/api/interpreter');
+    expect(fetchSpy.mock.calls[1][0]).toBe('https://lz4.overpass-api.de/api/interpreter');
+  });
+
+  it('falls back to third endpoint when first two fail', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ elements: [mockElement] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/nearby/cafes?lat=${DELHI_LAT}&lng=${DELHI_LNG}`,
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(fetchSpy.mock.calls[2][0]).toBe('https://overpass.kumi.systems/api/interpreter');
   });
 
   it('calls Overpass with POST and correct headers', async () => {
@@ -80,10 +121,15 @@ describe('GET /api/v1/nearby/cafes', () => {
     );
 
     const body = (fetchSpy.mock.calls[0][1] as RequestInit).body as string;
+    const decoded = decodeURIComponent(body);
     expect(body).toContain('data=');
-    expect(decodeURIComponent(body)).toContain(`around:1500,${DELHI_LAT},${DELHI_LNG}`);
-    expect(decodeURIComponent(body)).toContain('"amenity"="cafe"');
-    expect(decodeURIComponent(body)).toContain('"amenity"="coffee_shop"');
+    expect(decoded).toContain(`around:1500,${DELHI_LAT},${DELHI_LNG}`);
+    // all three OSM element types for both amenity values
+    for (const type of ['node', 'way', 'relation']) {
+      expect(decoded).toContain(`${type}["amenity"="cafe"]`);
+      expect(decoded).toContain(`${type}["amenity"="coffee_shop"]`);
+    }
+    expect(decoded).toContain('out center;');
   });
 
   it('returns an array of elements from Overpass', async () => {

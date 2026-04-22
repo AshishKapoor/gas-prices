@@ -91,10 +91,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             data.elements.forEach(el => {
+                const lat = el.lat ?? el.center?.lat;
+                const lon = el.lon ?? el.center?.lon;
+                if (!lat || !lon) return;
+
                 const name = el.tags.name || 'Coffee Shop';
                 const hours = el.tags.opening_hours || '';
 
-                const marker = L.marker([el.lat, el.lon], { icon: coffeeIcon });
+                const marker = L.marker([lat, lon], { icon: coffeeIcon });
                 marker.bindPopup(
                     `<div style="font-family:'Outfit';color:#0f172a;padding:5px;">` +
                     `<h3 style="margin:0 0 4px;font-size:1rem;">${name}</h3>` +
@@ -110,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     (hours ? `<p>🕐 ${hours}</p>` : '') +
                     `<span class="tag-coffee">Café</span>`;
                 card.addEventListener('click', () => {
-                    map.flyTo([el.lat, el.lon], 16, { duration: 1.2 });
+                    map.flyTo([lat, lon], 16, { duration: 1.2 });
                     marker.openPopup();
                 });
                 coffeeList.appendChild(card);
