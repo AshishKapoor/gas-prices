@@ -2,8 +2,6 @@
 
 Live petrol and diesel price tracker for 10 major Indian cities. Scrapes [Goodreturns](https://www.goodreturns.in/) daily, stores historical data in SQLite, and serves a dark-mode dashboard with a city grid and 30-day trend chart.
 
-<img width="2816" height="1536" alt="Dashboard screenshot" src="https://github.com/user-attachments/assets/57d86fe7-c4a3-4810-a03b-45bb027afce0" />
-
 ## Features
 
 - **Daily scraping** — Automatically fetches petrol & diesel prices at 08:00 IST via cron
@@ -16,17 +14,17 @@ Live petrol and diesel price tracker for 10 major Indian cities. Scrapes [Goodre
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Runtime | Node.js 24 |
-| Framework | Fastify 4 |
-| Language | TypeScript |
-| Database | SQLite (better-sqlite3) |
-| Scraping | Cheerio + fetch |
-| Templating | EJS (server-rendered) |
-| Charts | Chart.js (vanilla JS) |
-| Scheduling | node-cron |
-| Deployment | Docker / Vercel |
+| Layer      | Technology              |
+| ---------- | ----------------------- |
+| Runtime    | Node.js 24              |
+| Framework  | Fastify 4               |
+| Language   | TypeScript              |
+| Database   | SQLite (better-sqlite3) |
+| Scraping   | Cheerio + fetch         |
+| Templating | EJS (server-rendered)   |
+| Charts     | Chart.js (vanilla JS)   |
+| Scheduling | node-cron               |
+| Deployment | Docker / Vercel         |
 
 ## Getting Started
 
@@ -64,23 +62,23 @@ The container exposes port **3000** and persists data via volumes at `./backend/
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PORT` | `3000` | Server port |
-| `HOST` | `localhost` | Bind address |
-| `DB_PATH` | `./data/app.db` | SQLite database file path |
-| `UPLOAD_DIR` | `./uploads` | Upload directory |
+| Variable     | Default         | Description               |
+| ------------ | --------------- | ------------------------- |
+| `PORT`       | `3000`          | Server port               |
+| `HOST`       | `localhost`     | Bind address              |
+| `DB_PATH`    | `./data/app.db` | SQLite database file path |
+| `UPLOAD_DIR` | `./uploads`     | Upload directory          |
 
 ## API Reference
 
 All endpoints are prefixed with `/api/v1/prices`.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/prices/latest` | Latest petrol + diesel prices for all cities |
-| `GET` | `/api/v1/prices/history?city=Delhi&days=30` | Price history for a specific city |
-| `GET` | `/api/v1/prices/trend` | National 30-day average trend |
-| `POST` | `/api/v1/prices/scrape` | Manually trigger a scrape |
+| Method | Endpoint                                    | Description                                  |
+| ------ | ------------------------------------------- | -------------------------------------------- |
+| `GET`  | `/api/v1/prices/latest`                     | Latest petrol + diesel prices for all cities |
+| `GET`  | `/api/v1/prices/history?city=Delhi&days=30` | Price history for a specific city            |
+| `GET`  | `/api/v1/prices/trend`                      | National 30-day average trend                |
+| `POST` | `/api/v1/prices/scrape`                     | Manually trigger a scrape                    |
 
 ### Example
 
