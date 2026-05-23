@@ -2,17 +2,19 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:        #0f1117;
-  --surface:   #1a1d27;
-  --surface2:  #232738;
-  --border:    #2e3347;
-  --text:      #e8eaf0;
-  --text-muted:#8b90a8;
-  --amber:     #f59e0b;
-  --blue:      #3b82f6;
-  --green:     #22c55e;
-  --red:       #ef4444;
-  --radius:    12px;
+  --bg:         #0f1117;
+  --surface:    #1a1d27;
+  --surface2:   #232738;
+  --border:     #2e3347;
+  --text:       #e8eaf0;
+  --text-muted: #8b90a8;
+  --amber:      #f59e0b;
+  --blue:       #3b82f6;
+  --violet:     #a78bfa;
+  --green:      #22c55e;
+  --red:        #ef4444;
+  --radius:     12px;
+  --section-gap: 40px;
 }
 
 html { color-scheme: dark; }
@@ -22,23 +24,27 @@ body {
   color: var(--text);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.5;
   min-height: 100vh;
 }
 
 .container {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
+}
+
+.main-content {
+  padding: 32px 0 56px;
 }
 
 /* Header */
 .site-header {
   border-bottom: 1px solid var(--border);
-  padding: 16px 0;
+  padding: 14px 0;
   position: sticky;
   top: 0;
-  background: rgba(15,17,23,0.92);
+  background: rgba(15, 17, 23, 0.92);
   backdrop-filter: blur(10px);
   z-index: 10;
 }
@@ -51,154 +57,289 @@ body {
 }
 
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-icon { font-size: 22px; }
-.brand h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+.brand-icon { font-size: 22px; line-height: 1; }
+.brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
 
 .header-meta { display: flex; align-items: center; gap: 10px; }
 
-.last-updated { font-size: 12px; color: var(--text-muted); }
+.last-updated { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 
 .btn-refresh {
   background: var(--surface2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 8px;
-  padding: 5px 10px;
+  padding: 6px 11px;
   cursor: pointer;
   font-size: 16px;
-  transition: background 0.15s;
+  line-height: 1;
+  transition: background 0.15s, border-color 0.15s;
 }
 .btn-refresh:hover { background: var(--border); }
 .btn-refresh.spinning { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Hero */
-.hero { padding: 40px 0 32px; text-align: center; }
-
-.hero-city-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
+/* Shared typography */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 20px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
 }
 
-.hero-prices { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.section-head {
+  margin-bottom: 18px;
+}
 
-.hero-price-card {
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  text-transform: none;
+}
+
+.section-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Stat cards (hero + FX) */
+.stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 28px 40px;
-  min-width: 180px;
+  padding: 20px 24px;
+  flex: 1;
+  min-width: 0;
 }
-.hero-price-card.petrol { border-top: 3px solid var(--amber); }
-.hero-price-card.diesel { border-top: 3px solid var(--blue); }
+
+.stat-card.petrol { border-top: 3px solid var(--amber); }
+.stat-card.diesel { border-top: 3px solid var(--blue); }
+.stat-card.fx { border-top: 3px solid var(--violet); }
 
 .fuel-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.1em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .fuel-price {
-  font-size: 52px;
+  font-size: 44px;
   font-weight: 700;
-  letter-spacing: -2px;
-  line-height: 1;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
 }
-.hero-price-card.petrol .fuel-price { color: var(--amber); }
-.hero-price-card.diesel .fuel-price { color: var(--blue); }
+.stat-card.petrol .fuel-price { color: var(--amber); }
+.stat-card.diesel .fuel-price { color: var(--blue); }
 
-.fuel-unit { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.fuel-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
 
-.fuel-diff { margin-top: 10px; font-size: 13px; font-weight: 600; }
+.fuel-diff {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 1.2em;
+}
 .fuel-diff.up   { color: var(--red); }
 .fuel-diff.down { color: var(--green); }
 .fuel-diff.flat { color: var(--text-muted); }
 
-/* Sections */
-.section { margin-bottom: 48px; }
-
-.section-title {
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--text-muted);
-  margin-bottom: 16px;
+/* Overview: Delhi + FX */
+.overview {
+  display: grid;
+  gap: 28px;
+  margin-bottom: var(--section-gap);
 }
 
-/* City Grid */
+@media (min-width: 768px) {
+  .overview {
+    grid-template-columns: 1fr minmax(280px, 340px);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.hero-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fx-currency {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--violet);
+  margin-bottom: 8px;
+}
+
+.fx-pair {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.fx-pair .fx-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+.fx-meta {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Sections */
+.section {
+  margin-bottom: var(--section-gap);
+}
+
+.section-chart {
+  margin-bottom: 0;
+}
+
+/* City grid */
 .city-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
 }
 
 .city-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
-  transition: border-color 0.15s;
+  padding: 14px 16px 16px;
+  transition: border-color 0.15s, transform 0.15s;
 }
-.city-card:hover { border-color: var(--text-muted); }
-
-.city-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-.city-state { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; }
-
-.city-prices { display: flex; gap: 10px; }
-
-.city-price-item {
-  flex: 1;
-  background: var(--surface2);
-  border-radius: 8px;
-  padding: 8px 10px;
+.city-card:hover {
+  border-color: #3d4460;
+  transform: translateY(-1px);
 }
 
-.city-price-item .label {
+.city-card-head {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.city-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.city-state {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.city-prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.city-fuel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+.city-fuel.petrol { border-left-color: var(--amber); }
+.city-fuel.diesel { border-left-color: var(--blue); }
+
+.city-fuel-label {
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 2px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
-.city-price-item.petrol .label { color: var(--amber); }
-.city-price-item.diesel .label { color: var(--blue); }
 
-.city-price-item .value { font-size: 18px; font-weight: 700; }
-.city-price-item .no-data { font-size: 13px; color: var(--text-muted); }
+.city-fuel-value {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.city-fuel-value.muted {
+  font-weight: 500;
+  color: var(--text-muted);
+}
 
 /* Chart */
 .chart-wrap {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 20px 24px 24px;
   position: relative;
-  height: 300px;
+  height: 320px;
 }
 
-.loading-msg { color: var(--text-muted); font-size: 14px; padding: 20px 0; }
+.loading-msg {
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 24px 0;
+  grid-column: 1 / -1;
+}
 
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: 20px 0;
+  padding: 20px 0 28px;
   color: var(--text-muted);
   font-size: 12px;
   text-align: center;
-  margin-top: 20px;
 }
 
 /* Responsive */
-@media (max-width: 600px) {
-  .hero-price-card { padding: 20px 28px; }
-  .fuel-price { font-size: 40px; }
-  .city-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 767px) {
+  .main-content { padding-top: 24px; }
+
+  .hero-prices,
+  .fx-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fuel-price { font-size: 38px; }
+
+  .fx-pair .fx-value { font-size: 22px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+
+  .city-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brand h1 { font-size: 15px; }
 }

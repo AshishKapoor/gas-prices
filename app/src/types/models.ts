@@ -29,3 +29,19 @@ export interface TrendPoint {
   avg_petrol: number | null;
   avg_diesel: number | null;
 }
+
+export interface FxLatestRates {
+  base: 'INR';
+  usdPerInr: number;
+  eurPerInr: number;
+  inrPerUsd: number;
+  inrPerEur: number;
+  asOf: string;
+  source: string;
+}
+
+export interface FxUpstreamResponse {
+  result?: string;
+  time_last_update_utc?: string;
+  rates: Record<string, number>;
+}

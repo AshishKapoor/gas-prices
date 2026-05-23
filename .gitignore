@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+app/node_modules/
+
+# Build output
+dist/
+app/dist/
+*.js.map
+
+# Environment
+.env
+.env.local
+app/.env
+
+# Database
+data/
+app/data/*.db
+app/data/*.db-shm
+app/data/*.db-wal
+
+# Uploads
+uploads/
+app/uploads/
+
+# OS / editors
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+
+# iOS (legacy paths in monorepo)
+ios/build/
+ios/Pods/
+ios/DerivedData/

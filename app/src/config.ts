@@ -24,6 +24,8 @@ function resolveDbPath(): string {
 export const config = {
   port: parseInt(process.env.PORT ?? "3000", 10),
   host: process.env.HOST ?? "localhost",
+  fxSourceUrl: process.env.FX_SOURCE_URL ?? 'https://open.er-api.com/v6/latest/INR',
+  fxCacheTtlHours: parseInt(process.env.FX_CACHE_TTL_HOURS ?? '24', 10),
   get dbPath() {
     return resolveDbPath();
   },

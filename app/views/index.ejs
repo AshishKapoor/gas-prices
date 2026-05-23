@@ -25,38 +25,58 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container main-content">
 
-    <!-- Hero: Delhi prices -->
-    <section class="hero">
-      <div class="hero-city-label">Delhi today</div>
-      <div class="hero-prices">
-        <div class="hero-price-card petrol">
-          <div class="fuel-label">Petrol</div>
-          <div class="fuel-price" id="hero-petrol">—</div>
-          <div class="fuel-unit">₹ / litre</div>
-          <div class="fuel-diff" id="hero-petrol-diff"></div>
+    <section class="overview" aria-label="Today at a glance">
+      <div class="overview-fuel">
+        <p class="eyebrow">Delhi today</p>
+        <div class="hero-prices">
+          <div class="stat-card petrol">
+            <div class="fuel-label">Petrol</div>
+            <div class="fuel-price" id="hero-petrol">—</div>
+            <div class="fuel-unit">₹ / litre</div>
+            <div class="fuel-diff" id="hero-petrol-diff"></div>
+          </div>
+          <div class="stat-card diesel">
+            <div class="fuel-label">Diesel</div>
+            <div class="fuel-price" id="hero-diesel">—</div>
+            <div class="fuel-unit">₹ / litre</div>
+            <div class="fuel-diff" id="hero-diesel-diff"></div>
+          </div>
         </div>
-        <div class="hero-price-card diesel">
-          <div class="fuel-label">Diesel</div>
-          <div class="fuel-price" id="hero-diesel">—</div>
-          <div class="fuel-unit">₹ / litre</div>
-          <div class="fuel-diff" id="hero-diesel-diff"></div>
+      </div>
+
+      <div class="overview-fx">
+        <p class="eyebrow">INR exchange</p>
+        <div class="fx-grid">
+          <div class="stat-card fx">
+            <div class="fx-currency">USD</div>
+            <div class="fx-pair">1 USD = <span class="fx-value" id="fx-usd">₹—</span></div>
+          </div>
+          <div class="stat-card fx">
+            <div class="fx-currency">EUR</div>
+            <div class="fx-pair">1 EUR = <span class="fx-value" id="fx-eur">₹—</span></div>
+          </div>
         </div>
+        <p class="fx-meta" id="fx-updated">Rates loading…</p>
       </div>
     </section>
 
-    <!-- City Grid -->
     <section class="section">
-      <h2 class="section-title">All Cities</h2>
+      <header class="section-head">
+        <h2 class="section-title">All cities</h2>
+        <p class="section-desc">Latest petrol &amp; diesel across major metros</p>
+      </header>
       <div class="city-grid" id="city-grid">
         <div class="loading-msg">Loading prices…</div>
       </div>
     </section>
 
-    <!-- Trend Chart -->
-    <section class="section">
-      <h2 class="section-title">30-Day National Average</h2>
+    <section class="section section-chart">
+      <header class="section-head">
+        <h2 class="section-title">30-day national average</h2>
+        <p class="section-desc">Rolling mean across tracked cities</p>
+      </header>
       <div class="chart-wrap">
         <canvas id="trend-chart"></canvas>
       </div>

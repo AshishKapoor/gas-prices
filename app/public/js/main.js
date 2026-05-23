@@ -25,6 +25,33 @@
     }
   }
 
+  function formatFxDate(asOf) {
+    const date = new Date(asOf);
+    if (Number.isNaN(date.getTime())) return 'Source time unavailable';
+    const day = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    const time = date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `Updated ${day} · ${time} IST`;
+  }
+
+  async function loadFxRates() {
+    const usdEl = document.getElementById('fx-usd');
+    const eurEl = document.getElementById('fx-eur');
+    const metaEl = document.getElementById('fx-updated');
+    if (!usdEl || !eurEl || !metaEl) return;
+
+    try {
+      const fx = await fetchJSON('/api/v1/fx/latest');
+      usdEl.textContent = `₹${Number(fx.inrPerUsd).toFixed(2)}`;
+      eurEl.textContent = `₹${Number(fx.inrPerEur).toFixed(2)}`;
+      metaEl.textContent = formatFxDate(fx.asOf);
+    } catch (err) {
+      console.error('Failed to load FX rates:', err);
+      usdEl.textContent = '₹—';
+      eurEl.textContent = '₹—';
+      metaEl.textContent = 'Rates unavailable';
+    }
+  }
+
   async function loadHero(latest) {
     const delhi = latest.find(c => c.city === 'Delhi');
     if (!delhi) return;
@@ -59,24 +86,26 @@
     }
 
     grid.innerHTML = latest.map(c => `
-      <div class="city-card">
-        <div class="city-name">${c.city}</div>
-        <div class="city-state">${c.state}</div>
+      <article class="city-card">
+        <header class="city-card-head">
+          <h3 class="city-name">${c.city}</h3>
+          <p class="city-state">${c.state}</p>
+        </header>
         <div class="city-prices">
-          <div class="city-price-item petrol">
-            <div class="label">Petrol</div>
+          <div class="city-fuel petrol">
+            <span class="city-fuel-label">Petrol</span>
             ${c.petrol != null
-              ? `<div class="value">₹${Number(c.petrol).toFixed(2)}</div>`
-              : '<div class="no-data">—</div>'}
+              ? `<span class="city-fuel-value">₹${Number(c.petrol).toFixed(2)}</span>`
+              : '<span class="city-fuel-value muted">—</span>'}
           </div>
-          <div class="city-price-item diesel">
-            <div class="label">Diesel</div>
+          <div class="city-fuel diesel">
+            <span class="city-fuel-label">Diesel</span>
             ${c.diesel != null
-              ? `<div class="value">₹${Number(c.diesel).toFixed(2)}</div>`
-              : '<div class="no-data">—</div>'}
+              ? `<span class="city-fuel-value">₹${Number(c.diesel).toFixed(2)}</span>`
+              : '<span class="city-fuel-value muted">—</span>'}
           </div>
         </div>
-      </div>
+      </article>
     `).join('');
   }
 
@@ -149,12 +178,15 @@
     const btn = document.getElementById('refresh-btn');
     if (btn) btn.classList.add('spinning');
 
+    const fxPromise = loadFxRates();
+
     try {
       const latest = await fetchJSON('/api/v1/prices/latest');
       setLastUpdated(latest);
       await loadHero(latest);
       renderCityGrid(latest);
       await loadTrendChart();
+      await fxPromise;
     } catch (err) {
       console.error('Failed to load prices:', err);
     } finally {
