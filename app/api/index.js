@@ -27,8 +27,10 @@ async function getApp() {
 
       const { buildApp } = require("../dist/app");
       const { runMigrations } = require("../dist/database/migrate");
+      const { seedAllIfEmpty } = require("../dist/bootstrap");
 
       runMigrations();
+      await seedAllIfEmpty();
 
       const app = await buildApp({ logger: false });
       await app.ready();
