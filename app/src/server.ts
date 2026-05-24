@@ -2,9 +2,13 @@ import { buildApp } from './app';
 import { runMigrations } from './database/migrate';
 import { config } from './config';
 import { startDailyScrape } from './cron/daily-scrape';
+import { startSupplementalIngest } from './cron/supplemental-ingest';
 import { getDb } from './database/client';
 import { scrapeAllCities } from './services/scraper.service';
 import { upsertPrices } from './services/fuel.service';
+import { seedNewsIfEmpty } from './services/news.service';
+import { seedEconomyIfEmpty } from './services/economy.service';
+import { seedEthanolIfEmpty } from './services/ethanol.service';
 
 async function seedIfEmpty(): Promise<void> {
   const db = getDb();
@@ -21,12 +25,23 @@ async function seedIfEmpty(): Promise<void> {
   }
 }
 
+async function seedSupplementalIfEmpty(): Promise<void> {
+  try {
+    await Promise.all([seedNewsIfEmpty(), seedEconomyIfEmpty(), seedEthanolIfEmpty()]);
+    console.log('[seed] supplemental datasets checked');
+  } catch (err) {
+    console.error('[seed] supplemental seed failed:', err);
+  }
+}
+
 async function start() {
   runMigrations();
   startDailyScrape();
+  startSupplementalIngest();
 
   // Don't block server startup — scrape runs in background
   seedIfEmpty().catch(err => console.error('[seed] unexpected error:', err));
+  seedSupplementalIfEmpty().catch(err => console.error('[seed] supplemental unexpected error:', err));
 
   const app = await buildApp({ logger: true });
 

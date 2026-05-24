@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Live petrol and diesel prices across major Indian cities.">
+  <link rel="icon" type="image/ico" href="/public/favicon/favicon.ico?v=1">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/public/favicon/favicon.ico?v=1">
+  <link rel="manifest" href="/public/favicon/site.webmanifest?v=1">
   <title><%= title %></title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -14,74 +18,110 @@
     <div class="container">
       <div class="header-inner">
         <div class="brand">
-          <span class="brand-icon">⛽</span>
-          <h1>Petrol &amp; Diesel India</h1>
+          <span class="brand-icon">💰</span>
+          <h1>Mehngayi Dayan</h1>
         </div>
         <div class="header-meta">
           <span id="last-updated" class="last-updated">—</span>
           <button id="refresh-btn" class="btn-refresh" title="Refresh prices">↻</button>
         </div>
       </div>
+      <nav class="top-segments" aria-label="Dashboard sections">
+        <button class="segment-btn is-active" type="button" data-tab-btn="delhi">Delhi</button>
+        <button class="segment-btn" type="button" data-tab-btn="news">News</button>
+        <button class="segment-btn" type="button" data-tab-btn="analysis">Analysis</button>
+      </nav>
     </div>
   </header>
 
   <main class="container main-content">
-
-    <section class="overview" aria-label="Today at a glance">
-      <div class="overview-fuel">
-        <p class="eyebrow">Delhi today</p>
-        <div class="hero-prices">
-          <div class="stat-card petrol">
-            <div class="fuel-label">Petrol</div>
-            <div class="fuel-price" id="hero-petrol">—</div>
-            <div class="fuel-unit">₹ / litre</div>
-            <div class="fuel-diff" id="hero-petrol-diff"></div>
-          </div>
-          <div class="stat-card diesel">
-            <div class="fuel-label">Diesel</div>
-            <div class="fuel-price" id="hero-diesel">—</div>
-            <div class="fuel-unit">₹ / litre</div>
-            <div class="fuel-diff" id="hero-diesel-diff"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="overview-fx">
-        <p class="eyebrow">INR exchange</p>
-        <div class="fx-grid">
-          <div class="stat-card fx">
-            <div class="fx-currency">USD</div>
-            <div class="fx-pair">1 USD = <span class="fx-value" id="fx-usd">₹—</span></div>
-          </div>
-          <div class="stat-card fx">
-            <div class="fx-currency">EUR</div>
-            <div class="fx-pair">1 EUR = <span class="fx-value" id="fx-eur">₹—</span></div>
+    <section class="tab-panel is-active" data-tab-panel="delhi">
+      <section class="overview" aria-label="Today at a glance">
+        <div class="overview-fuel">
+          <p class="eyebrow">Delhi today</p>
+          <div class="hero-prices">
+            <div class="stat-card petrol">
+              <div class="fuel-label">Petrol</div>
+              <div class="fuel-price" id="hero-petrol">—</div>
+              <div class="fuel-unit">₹ / litre</div>
+              <div class="fuel-diff" id="hero-petrol-diff"></div>
+            </div>
+            <div class="stat-card diesel">
+              <div class="fuel-label">Diesel</div>
+              <div class="fuel-price" id="hero-diesel">—</div>
+              <div class="fuel-unit">₹ / litre</div>
+              <div class="fuel-diff" id="hero-diesel-diff"></div>
+            </div>
           </div>
         </div>
-        <p class="fx-meta" id="fx-updated">Rates loading…</p>
-      </div>
+
+        <div class="overview-fx">
+          <p class="eyebrow">INR exchange</p>
+          <div class="fx-grid">
+            <div class="stat-card fx">
+              <div class="fx-currency">USD</div>
+              <div class="fx-pair">1 USD = <span class="fx-value" id="fx-usd">₹—</span></div>
+            </div>
+            <div class="stat-card fx">
+              <div class="fx-currency">EUR</div>
+              <div class="fx-pair">1 EUR = <span class="fx-value" id="fx-eur">₹—</span></div>
+            </div>
+          </div>
+          <p class="fx-meta" id="fx-updated">Rates loading…</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <header class="section-head">
+          <h2 class="section-title">All cities</h2>
+          <p class="section-desc">Latest petrol &amp; diesel across major metros</p>
+        </header>
+        <div class="city-grid" id="city-grid">
+          <div class="loading-msg">Loading prices…</div>
+        </div>
+      </section>
+
+      <section class="section section-chart">
+        <header class="section-head">
+          <h2 class="section-title">30-day national average</h2>
+          <p class="section-desc">Rolling mean across tracked cities</p>
+        </header>
+        <p class="trend-status" id="trend-status"></p>
+        <div class="chart-wrap">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </section>
     </section>
 
-    <section class="section">
-      <header class="section-head">
-        <h2 class="section-title">All cities</h2>
-        <p class="section-desc">Latest petrol &amp; diesel across major metros</p>
-      </header>
-      <div class="city-grid" id="city-grid">
-        <div class="loading-msg">Loading prices…</div>
-      </div>
+    <section class="tab-panel" data-tab-panel="news" hidden>
+      <section class="section">
+        <header class="section-head">
+          <h2 class="section-title">Fuel price drivers in the news</h2>
+          <p class="section-desc">Recent stories behind petrol and diesel changes in India</p>
+        </header>
+        <div class="news-reason-summary" id="news-reason-summary">
+          <div class="loading-msg">Loading news insights…</div>
+        </div>
+        <div class="news-list" id="news-list">
+          <div class="loading-msg">Loading news…</div>
+        </div>
+      </section>
     </section>
 
-    <section class="section section-chart">
-      <header class="section-head">
-        <h2 class="section-title">30-day national average</h2>
-        <p class="section-desc">Rolling mean across tracked cities</p>
-      </header>
-      <div class="chart-wrap">
-        <canvas id="trend-chart"></canvas>
-      </div>
+    <section class="tab-panel" data-tab-panel="analysis" hidden>
+      <section class="section">
+        <header class="section-head">
+          <h2 class="section-title">Petrol &amp; diesel vs economy</h2>
+          <p class="section-desc">Macro indicators, ethanol blending, and trend interpretation</p>
+        </header>
+        <div class="analysis-grid" id="analysis-grid">
+          <div class="loading-msg">Loading analysis…</div>
+        </div>
+        <div class="analysis-ethanol" id="analysis-ethanol">
+          <div class="loading-msg">Loading ethanol data…</div>
+        </div>
+      </section>
     </section>
-
   </main>
 
   <footer class="site-footer">

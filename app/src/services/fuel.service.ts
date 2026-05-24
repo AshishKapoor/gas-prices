@@ -42,9 +42,16 @@ export function getCityHistory(city: string, days = 30): FuelPrice[] {
   return db.prepare(`
     SELECT * FROM fuel_prices
     WHERE city = ?
-      AND price_date >= date('now', '-' || ? || ' days')
+      AND date(price_date) >= date(
+        (
+          SELECT MAX(date(price_date))
+          FROM fuel_prices
+          WHERE city = ?
+        ),
+        '-' || ? || ' days'
+      )
     ORDER BY price_date DESC, fuel_type
-  `).all(city, days) as FuelPrice[];
+  `).all(city, city, days) as FuelPrice[];
 }
 
 export function getNationalTrend(days = 30): TrendPoint[] {
@@ -55,7 +62,13 @@ export function getNationalTrend(days = 30): TrendPoint[] {
       ROUND(AVG(CASE WHEN fuel_type = 'petrol' THEN price_inr END), 2) AS avg_petrol,
       ROUND(AVG(CASE WHEN fuel_type = 'diesel' THEN price_inr END), 2) AS avg_diesel
     FROM fuel_prices
-    WHERE price_date >= date('now', '-' || ? || ' days')
+    WHERE date(price_date) >= date(
+      (
+        SELECT MAX(date(price_date))
+        FROM fuel_prices
+      ),
+      '-' || ? || ' days'
+    )
     GROUP BY price_date
     ORDER BY price_date ASC
   `).all(days) as TrendPoint[];

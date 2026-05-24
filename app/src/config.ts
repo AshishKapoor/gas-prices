@@ -26,6 +26,12 @@ export const config = {
   host: process.env.HOST ?? "localhost",
   fxSourceUrl: process.env.FX_SOURCE_URL ?? 'https://open.er-api.com/v6/latest/INR',
   fxCacheTtlHours: parseInt(process.env.FX_CACHE_TTL_HOURS ?? '24', 10),
+  newsSourceUrls: (process.env.NEWS_SOURCE_URLS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean),
+  economyWorldBankBaseUrl: process.env.ECONOMY_WORLDBANK_BASE_URL ?? 'https://api.worldbank.org/v2',
+  ethanolSourceUrl: process.env.ETHANOL_SOURCE_URL ?? '',
   get dbPath() {
     return resolveDbPath();
   },
