@@ -41,13 +41,15 @@ function decodeHtml(input: string): string {
 
   return decodedEntities
     .replace(/<[^>]*>/g, ' ')
-    .replace(/\bhttps?:\/\/\S+/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 function normalizeDescription(summary: string, title: string): string {
-  const cleanedSummary = decodeHtml(summary).replace(/^\W+|\W+$/g, '').trim();
+  const cleanedSummary = decodeHtml(summary)
+    .replace(/\bhttps?:\/\/\S+/gi, ' ')
+    .replace(/^\W+|\W+$/g, '')
+    .trim();
   if (cleanedSummary.length >= 24) {
     return cleanedSummary;
   }
